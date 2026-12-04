@@ -31,7 +31,7 @@ class KeyLion_Pro {
 					'file'       => KEYLION_PRO_FILE,
 					'version'    => KEYLION_PRO_VERSION,
 					'name'       => 'KeyLion Pro',
-					'menu'       => 'options-general.php',
+					'menu'       => '',
 				)
 			);
 		} elseif ( is_admin() ) {

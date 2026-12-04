@@ -17,6 +17,9 @@ class KeyLion_Pro_Addons {
 	public static function boot() {
 		add_filter( 'keylion_admin_pages', array( __CLASS__, 'register_page' ) );
 		add_filter( 'keylion_notice_messages', array( __CLASS__, 'messages' ) );
+		add_action( 'admin_head', array( __CLASS__, 'inactive_style' ) );
+		add_action( 'admin_notices', array( __CLASS__, 'inactive_notice' ) );
+		add_action( 'keylion_before_notices', array( __CLASS__, 'inactive_notice' ) );
 		add_action( 'admin_post_keylion_pro_install', array( __CLASS__, 'handle_install' ) );
 		add_action( 'admin_post_keylion_pro_manual', array( __CLASS__, 'handle_manual' ) );
 		add_filter( 'pre_set_site_transient_update_plugins', array( __CLASS__, 'inject_updates' ) );
@@ -29,12 +32,54 @@ class KeyLion_Pro_Addons {
 	}
 
 	public static function register_page( $pages ) {
+		$pages['pro-license'] = array(
+			'title' => __( 'Activate Pro', 'keylion-pro' ),
+			'cb'    => array( __CLASS__, 'render_license' ),
+			'order' => 95,
+		);
 		$pages['addons'] = array(
 			'title' => __( 'Add-ons', 'keylion-pro' ),
 			'cb'    => array( __CLASS__, 'render_page' ),
 			'order' => 50,
 		);
 		return $pages;
+	}
+
+	/* ------------------------------------------------------------ activation nudge */
+
+	/** True when Pro is configured but this site has no active license yet. */
+	private static function needs_activation() {
+		$client = KeyLion_Pro::client();
+		return $client && ! $client->is_valid() && current_user_can( KeyLion_Admin::cap() );
+	}
+
+	/** Orange "Activate Pro" entry (KeyLion sidebar and the WordPress menu) until a license is active. */
+	public static function inactive_style() {
+		if ( ! self::needs_activation() ) {
+			return;
+		}
+		echo '<style id="keylion-pro-nudge">'
+			. 'a.kl-side-link[href*="page=keylion-pro-license"],a.kl-side-link[href*="page=keylion-pro-license"] .kl-side-link__icon{color:#f97316!important;font-weight:600}'
+			. 'a.kl-side-link[href*="page=keylion-pro-license"]{background:rgba(249,115,22,.14)}'
+			. '#adminmenu .wp-submenu a[href*="page=keylion-pro-license"]{color:#f97316!important;font-weight:600}'
+			. '.kl-pro-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;box-sizing:border-box;padding:12px 16px;background:#fff7ed;border:1px solid #fdba74;border-left:4px solid #f97316;border-radius:6px;color:#9a3412;font-size:14px;line-height:1.5}'
+			. '.kl-pro-bar a.kl-pro-bar__btn{display:inline-block;padding:6px 14px;background:#f97316;color:#fff;border-radius:6px;text-decoration:none;font-weight:600;white-space:nowrap}'
+			. '.kl-pro-bar a.kl-pro-bar__btn:hover,.kl-pro-bar a.kl-pro-bar__btn:focus{background:#ea580c;color:#fff}'
+			. '</style>';
+	}
+
+	/** Bar on top of every admin screen (and inside KeyLion screens) asking to activate Pro. */
+	public static function inactive_notice() {
+		if ( ! self::needs_activation() ) {
+			return;
+		}
+		$page = isset( $_GET['page'] ) ? sanitize_key( wp_unslash( $_GET['page'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification
+		if ( 'keylion-pro-license' === $page ) {
+			return;
+		}
+		$margin = 'keylion_before_notices' === current_filter() ? '0 0 16px' : '15px 20px 5px 2px';
+		echo '<div class="kl-pro-bar" role="status" style="margin:' . esc_attr( $margin ) . '"><span><strong>' . esc_html__( 'KeyLion Pro is not activated yet.', 'keylion-pro' ) . '</strong> ' . esc_html__( 'Enter your license key to unlock Pro features and updates.', 'keylion-pro' ) . '</span>';
+		echo '<a class="kl-pro-bar__btn" href="' . esc_url( KeyLion_Admin::url( 'pro-license' ) ) . '">' . esc_html__( 'Activate Pro', 'keylion-pro' ) . '</a></div>';
 	}
 
 	/* ------------------------------------------------------------------ data */
@@ -105,6 +150,23 @@ class KeyLion_Pro_Addons {
 
 	/* ------------------------------------------------------------------ page */
 
+	public static function render_license() {
+		$client = KeyLion_Pro::client();
+		if ( ! $client ) {
+			KeyLion_UI::notice( esc_html__( 'This copy of KeyLion Pro has no store details built in.', 'keylion-pro' ), 'warn' );
+			return;
+		}
+		if ( ! empty( $_GET['kl_msg'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification
+			KeyLion_UI::notice( esc_html( sanitize_text_field( rawurldecode( wp_unslash( $_GET['kl_msg'] ) ) ) ), ! empty( $_GET['kl_ok'] ) ? 'success' : 'error' ); // phpcs:ignore WordPress.Security.NonceVerification
+		}
+		echo '<div class="kl-card"><h2 class="kl-card__title">' . esc_html__( 'KeyLion Pro license', 'keylion-pro' ) . '</h2>';
+		if ( ! $client->is_valid() ) {
+			echo '<p class="kl-muted">' . esc_html__( 'Enter the license key from your purchase email to unlock Pro and its add-ons.', 'keylion-pro' ) . '</p>';
+		}
+		$client->form( KeyLion_Admin::url( 'pro-license' ) );
+		echo '</div>';
+	}
+
 	public static function render_page() {
 		$client = KeyLion_Pro::client();
 		if ( ! $client ) {
@@ -113,7 +175,7 @@ class KeyLion_Pro_Addons {
 		}
 		if ( ! $client->is_valid() ) {
 			echo '<div class="kl-card"><h2 class="kl-card__title">' . esc_html__( 'Activate KeyLion Pro', 'keylion-pro' ) . '</h2><p class="kl-muted">' . esc_html__( 'Enter your Pro license key to see the add-ons it includes.', 'keylion-pro' ) . '</p>';
-			echo '<a class="kl-btn kl-btn--primary" href="' . esc_url( admin_url( 'options-general.php?page=keylion-sdk-' . md5( plugin_basename( KEYLION_PRO_FILE ) ) ) ) . '">' . esc_html__( 'Enter license key', 'keylion-pro' ) . '</a></div>';
+			echo '<a class="kl-btn kl-btn--primary" href="' . esc_url( KeyLion_Admin::url( 'pro-license' ) ) . '">' . esc_html__( 'Enter license key', 'keylion-pro' ) . '</a></div>';
 			return;
 		}
 		$addons    = self::addons( ! empty( $_GET['refresh'] ) ); // phpcs:ignore WordPress.Security.NonceVerification

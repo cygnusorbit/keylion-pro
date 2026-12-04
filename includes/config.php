@@ -11,7 +11,7 @@
 defined( 'ABSPATH' ) || exit;
 
 return array(
-	'store_url'  => 'http://localhost:8890',
-	'product_id' => 13,
-	'public_key' => 'hpW/ulC2r+ytroLITxiWf2IBXCqQhfpjOprg2lUcfjE=',
+	'store_url'  => 'https://1hotdesigns.com',
+	'product_id' => 471,
+	'public_key' => 'GD8wchrIriI7eMdfHUATWQuSbT9k6a8VAkaZLxBr1Io=',
 );

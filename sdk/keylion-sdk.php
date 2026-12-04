@@ -156,6 +156,9 @@ if ( ! class_exists( 'KeyLion_SDK_Client' ) ) :
 		/* ---------------------------------------------------------- license page */
 
 		public function menu() {
+			if ( empty( $this->cfg['menu'] ) ) {
+				return; // The plugin shows the license form inside its own screen.
+			}
 			add_submenu_page(
 				$this->cfg['menu'],
 				$this->cfg['name'],
@@ -193,7 +196,39 @@ if ( ! class_exists( 'KeyLion_SDK_Client' ) ) :
 			echo '</form></div>';
 		}
 
+		/**
+		 * The license form, for plugins that show it inside their own screen.
+		 * $return is the admin address to come back to after activating or deactivating.
+		 */
+		public function form( $return = '' ) {
+			$s      = $this->state();
+			$active = 'active' === $s['status'];
+			echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '" class="kl-sdk-form">';
+			echo '<p><strong>' . esc_html__( 'Status', 'keylion' ) . ':</strong> ' . esc_html( $active ? __( 'Active', 'keylion' ) : ucfirst( $s['status'] ) );
+			if ( $active && $s['expires'] ) {
+				echo ' &middot; ' . esc_html( 'lifetime' === $s['expires'] ? __( 'Lifetime', 'keylion' ) : sprintf( /* translators: %s: date */ __( 'Expires %s', 'keylion' ), wp_date( get_option( 'date_format' ), strtotime( $s['expires'] ) ) ) );
+			}
+			echo '</p>';
+			if ( $active ) {
+				echo '<p><strong>' . esc_html__( 'License key', 'keylion' ) . ':</strong> <code>' . esc_html( str_repeat( '•', 12 ) . substr( $s['key'], -4 ) ) . '</code></p>';
+			} else {
+				echo '<p><label for="kl-sdk-key-inline"><strong>' . esc_html__( 'License key', 'keylion' ) . '</strong></label></p>';
+				echo '<p><input type="text" id="kl-sdk-key-inline" name="license_key" class="kl-input" autocomplete="off" required style="max-width:420px;width:100%" /></p>';
+			}
+			echo '<input type="hidden" name="action" value="' . esc_attr( $this->action( $active ? 'deactivate' : 'activate' ) ) . '" />';
+			echo '<input type="hidden" name="kl_return" value="' . esc_url( $return ) . '" />';
+			wp_nonce_field( $this->action( $active ? 'deactivate' : 'activate' ) );
+			echo '<button type="submit" class="kl-btn ' . ( $active ? '' : 'kl-btn--primary' ) . '">' . esc_html( $active ? __( 'Deactivate on this site', 'keylion' ) : __( 'Activate', 'keylion' ) ) . '</button>';
+			echo '</form>';
+		}
+
 		private function back( $ok, $message ) {
+			// Nonce and capability were checked by the handler that called us.
+			$return = isset( $_POST['kl_return'] ) ? wp_validate_redirect( esc_url_raw( wp_unslash( $_POST['kl_return'] ) ), '' ) : ''; // phpcs:ignore WordPress.Security.NonceVerification
+			if ( '' !== $return ) {
+				wp_safe_redirect( add_query_arg( array( 'kl_ok' => $ok ? 1 : 0, 'kl_msg' => rawurlencode( $message ) ), $return ) );
+				exit;
+			}
 			wp_safe_redirect( add_query_arg( array( 'page' => 'keylion-sdk-' . md5( $this->basename ), 'kl_ok' => $ok ? 1 : 0, 'kl_msg' => rawurlencode( $message ) ), admin_url( $this->cfg['menu'] ) ) );
 			exit;
 		}
