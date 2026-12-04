@@ -1,0 +1,153 @@
+# Copyright (C) 2026 KeyLion
+# This file is distributed under the GPL-2.0-or-later.
+msgid ""
+msgstr ""
+"Project-Id-Version: KeyLion Pro 0.1.0\n"
+"Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/keylion-pro\n"
+"POT-Creation-Date: 2026-12-04 05:03+0000\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"X-Domain: keylion-pro\n"
+
+
+#: includes/class-keylion-pro-addons.php:101
+msgid "The download did not match its checksum and was discarded."
+msgstr ""
+
+#: includes/class-keylion-pro-addons.php:111
+msgid "Finish the KeyLion Pro setup in wp-config.php to manage add-ons."
+msgstr ""
+
+#: includes/class-keylion-pro-addons.php:115
+msgid "Activate KeyLion Pro"
+msgstr ""
+
+#: includes/class-keylion-pro-addons.php:115
+msgid "Enter your Pro license key to see the add-ons it includes."
+msgstr ""
+
+#: includes/class-keylion-pro-addons.php:116
+msgid "Enter license key"
+msgstr ""
+
+#: includes/class-keylion-pro-addons.php:123
+msgid "Included with your license"
+msgstr ""
+
+#: includes/class-keylion-pro-addons.php:124
+msgid "Refresh"
+msgstr ""
+
+#: includes/class-keylion-pro-addons.php:126
+msgid "No add-ons are published for your license yet."
+msgstr ""
+
+#: includes/class-keylion-pro-addons.php:131
+msgid ""
+"This site does not allow installing plugins from the dashboard. Use Download, then upload the zip on the Plugins page."
+msgstr ""
+
+#: includes/class-keylion-pro-addons.php:133
+msgid "Add-on"
+msgstr ""
+
+#: includes/class-keylion-pro-addons.php:133
+msgid "Installed"
+msgstr ""
+
+#: includes/class-keylion-pro-addons.php:133
+msgid "Latest"
+msgstr ""
+
+#: includes/class-keylion-pro-addons.php:140
+msgid "Install"
+msgstr ""
+
+#: includes/class-keylion-pro-addons.php:140
+msgid "Update"
+msgstr ""
+
+#: includes/class-keylion-pro-addons.php:143
+msgid "Activate"
+msgstr ""
+
+#: includes/class-keylion-pro-addons.php:146
+msgid "Download"
+msgstr ""
+
+#: includes/class-keylion-pro-addons.php:160
+msgid "You do not have permission to do this."
+msgstr ""
+
+#: includes/class-keylion-pro-addons.php:163
+msgid "This link has expired. Go back and try again."
+msgstr ""
+
+#: includes/class-keylion-pro-addons.php:186
+msgid "This site does not allow plugin installs. Use Download instead."
+msgstr ""
+
+#: includes/class-keylion-pro-addons.php:190 includes/class-keylion-pro-addons.php:217
+msgid "Your license does not include that add-on."
+msgstr ""
+
+#: includes/class-keylion-pro-addons.php:201
+msgid ""
+"WordPress cannot write to this server directly. Use Download, then upload the zip on the Plugins page."
+msgstr ""
+
+#: includes/class-keylion-pro-addons.php:206
+msgid "The install did not finish."
+msgstr ""
+
+#: includes/class-keylion-pro-addons.php:266
+msgid "Your KeyLion Pro license does not include this update."
+msgstr ""
+
+#: includes/class-keylion-pro-addons.php:27
+msgid "Add-on installed. You can activate it now."
+msgstr ""
+
+#: includes/class-keylion-pro-addons.php:33
+msgid "Add-ons"
+msgstr ""
+
+#: includes/class-keylion-pro-addons.php:76
+msgid "Activate your KeyLion Pro license first."
+msgstr ""
+
+#: includes/class-keylion-pro-addons.php:83
+msgid "Your license does not include this download."
+msgstr ""
+
+#: includes/class-keylion-pro-addons.php:90
+msgid ""
+"The download link did not come from your store over HTTPS, so it was refused."
+msgstr ""
+
+#: includes/class-keylion-pro.php:64
+msgid "KeyLion Pro needs the free KeyLion plugin to be installed and active."
+msgstr ""
+
+#: includes/class-keylion-pro.php:70
+msgid ""
+"This copy of KeyLion Pro has no store details built in. Fill in includes/config.php before you build the zip."
+msgstr ""
+
+#. Description of the plugin
+#: keylion-pro.php
+msgid ""
+"Installs and updates KeyLion add-ons for stores with a KeyLion Pro license. Needs the free KeyLion plugin."
+msgstr ""
+
+#. Author of the plugin
+#: keylion-pro.php
+msgid "KeyLion"
+msgstr ""
+
+#. Plugin Name of the plugin
+#: keylion-pro.php
+msgid "KeyLion Pro"
+msgstr ""
