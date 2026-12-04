@@ -80,9 +80,9 @@ class KeyLion_AA_Admin {
 				$enabled_ids[] = (int) $tid;
 			}
 		}
-		echo '<div class="kl-card"><h2 class="kl-card__title">' . esc_html__( 'All-access passes', 'keylion-all-access' ) . '</h2>';
+		echo '<div class="kl-card kl-card--table kl-card--form"><div class="kl-toolbar kl-card__head"><h2 class="kl-card__title">' . esc_html__( 'All-access passes', 'keylion-all-access' ) . '</h2></div><div class="kl-card__body kl-form-rows">';
 		KeyLion_UI::multiselect(
-			__( 'Products sold as an all-access pass', 'keylion-all-access' ),
+			__( 'All Access Products', 'keylion-all-access' ),
 			$targets,
 			$enabled_ids,
 			'pass[%d][enabled]',
@@ -96,13 +96,12 @@ class KeyLion_AA_Admin {
 				'desc'    => __( 'Its license key becomes a master key that unlocks the products you choose below.', 'keylion-all-access' ),
 			)
 		);
-		echo '</div>';
+		echo '</div></div>';
 		echo '<div class="kl-cards-grid">';
 		foreach ( $targets as $id => $name ) {
 			$cfg  = wp_parse_args( isset( $passes[ $id ] ) ? $passes[ $id ] : array(), KeyLion_AA::pass_defaults() );
 			$base = 'pass[' . (int) $id . ']';
-			echo '<div class="kl-card" data-kl-ms-target="' . (int) $id . '"' . ( empty( $cfg['enabled'] ) ? ' hidden' : '' ) . '><h2 class="kl-card__title">' . esc_html( $name ) . '</h2>';
-			echo '<div>';
+			echo '<div class="kl-card kl-card--table kl-card--form" data-kl-ms-target="' . (int) $id . '"' . ( empty( $cfg['enabled'] ) ? ' hidden' : '' ) . '><div class="kl-toolbar kl-card__head"><h2 class="kl-card__title">' . esc_html( $name ) . '</h2></div><div class="kl-card__body kl-form-rows">';
 			KeyLion_UI::select(
 				$base . '[mode]',
 				$cfg['mode'],
@@ -172,16 +171,15 @@ class KeyLion_AA_Admin {
 		echo '</div>';
 		echo '</div>';
 		echo '<div class="kl-tab-panel" data-kl-panel="messages" hidden>';
-		echo '<div class="kl-card"><h2 class="kl-card__title">' . esc_html__( 'Messages', 'keylion-all-access' ) . '</h2>';
+		echo '<div class="kl-card kl-card--table kl-card--form"><div class="kl-toolbar kl-card__head"><h2 class="kl-card__title">' . esc_html__( 'Messages', 'keylion-all-access' ) . '</h2></div><div class="kl-card__body kl-form-rows">';
 		foreach ( array( 'expired' => __( 'Pass expired', 'keylion-all-access' ), 'not_covered' => __( 'Product not covered', 'keylion-all-access' ), 'limit' => __( 'Download limit reached', 'keylion-all-access' ) ) as $key => $label ) {
-			echo '<div class="kl-row">';
 			KeyLion_UI::input( 'settings[msg_' . $key . ']', $s[ 'msg_' . $key ], $label );
-			KeyLion_UI::input( 'settings[url_' . $key . ']', $s[ 'url_' . $key ], __( 'Link (optional)', 'keylion-all-access' ), '', array( 'type' => 'url', 'placeholder' => 'https://' ) );
-			echo '</div>';
+			/* translators: %s: message name, for example "Pass expired". */
+			KeyLion_UI::input( 'settings[url_' . $key . ']', $s[ 'url_' . $key ], sprintf( __( '%s link (optional)', 'keylion-all-access' ), $label ), '', array( 'type' => 'url', 'placeholder' => 'https://' ) );
 		}
+		echo '</div></div>';
 		echo '</div>';
-		echo '</div>';
-		echo '<button type="submit" class="kl-btn kl-btn--primary">' . esc_html__( 'Save changes', 'keylion-all-access' ) . '</button></form>';
+		echo '<p class="kl-actions-end"><button type="submit" class="kl-btn kl-btn--primary">' . esc_html__( 'Save changes', 'keylion-all-access' ) . '</button></p></form>';
 	}
 
 	public static function handle_save() {
