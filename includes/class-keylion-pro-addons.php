@@ -262,8 +262,14 @@ class KeyLion_Pro_Addons {
 			wp_delete_file( $package['file'] );
 			$back( array( 'kl_error' => __( 'WordPress cannot write to this server directly. Use Download, then upload the zip on the Plugins page.', 'keylion-pro' ) ) );
 		}
-		$upgrader = new Plugin_Upgrader( new WP_Upgrader_Skin() );
+		// Run silently: the normal upgrader skin prints progress text, which stops the redirect back to this page.
+		if ( ! class_exists( 'Automatic_Upgrader_Skin', false ) ) {
+			require_once ABSPATH . 'wp-admin/includes/class-automatic-upgrader-skin.php';
+		}
+		ob_start();
+		$upgrader = new Plugin_Upgrader( new Automatic_Upgrader_Skin() );
 		$result   = $upgrader->install( $package['file'], array( 'overwrite_package' => isset( self::installed()[ $addon['slug'] ] ) ) );
+		ob_end_clean();
 		if ( is_wp_error( $result ) || ! $result ) {
 			$back( array( 'kl_error' => is_wp_error( $result ) ? $result->get_error_message() : __( 'The install did not finish.', 'keylion-pro' ) ) );
 		}

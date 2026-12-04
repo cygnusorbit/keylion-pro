@@ -1,5 +1,10 @@
 # KeyLion Pro changelog
 
+## 0.1.05
+- Fix: installing or updating an add-on from KeyLion > Add-ons now returns to the Add-ons page with a notice, instead of stopping on a plain "Unpacking the package" page.
+- New: add-ons ship with their own readme.txt and changelog.
+- Change: add-on names now follow the format "KeyLion - <Add-On Name> (Add-On)".
+
 ## 0.1.03
 - New: "Activate Pro" is now in the KeyLion menu (last item, below Settings). It replaces the page that used to sit under Settings.
 - New: "Activate Pro" shows in orange until a license is active.

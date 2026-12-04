@@ -5,7 +5,7 @@ Requires at least: 6.2
 Tested up to: 7.1
 Requires PHP: 7.4
 Requires Plugins: woocommerce, keylion
-Stable tag: 0.1.04
+Stable tag: 0.1.05
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -30,6 +30,11 @@ KeyLion Pro needs the free KeyLion plugin and WooCommerce to be installed and ac
 
 == Changelog ==
 
+= 0.1.05 =
+* Fix: installing or updating an add-on from KeyLion > Add-ons now returns to the Add-ons page with a notice, instead of stopping on a plain "Unpacking the package" page.
+* New: add-ons ship with their own readme.txt and changelog.
+* Change: add-on names now follow the format "KeyLion - <Add-On Name> (Add-On)".
+
 = 0.1.04 =
 * Fixed Plugin Release
 
@@ -46,6 +51,9 @@ KeyLion Pro needs the free KeyLion plugin and WooCommerce to be installed and ac
 * First Dev
 
 == Upgrade Notice ==
+
+= 0.1.05 =
+Add-on installs now return to the Add-ons page. Add-on names changed.
 
 = 0.1.03 =
 Adds an Activate Pro item to the KeyLion menu and a reminder until your license is active.
