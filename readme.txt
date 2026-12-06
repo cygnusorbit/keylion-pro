@@ -5,7 +5,7 @@ Requires at least: 6.2
 Tested up to: 7.1
 Requires PHP: 7.4
 Requires Plugins: woocommerce, keylion
-Stable tag: 0.1.05
+Stable tag: 0.1.06
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -30,13 +30,17 @@ KeyLion Pro needs the free KeyLion plugin and WooCommerce to be installed and ac
 
 == Changelog ==
 
+= 0.1.06 =
+* New: the Activate button on KeyLion > Add-ons now activates an installed add-on right there and comes back to the Add-ons page with an "Add-on activated." notice, instead of sending you to the WordPress Plugins page. It needs the activate_plugins permission and a valid security link.
+* Change: once your Pro license is active, "Activate Pro" disappears from the KeyLion menu. The page is still reachable from the new "Manage license" button on the Add-ons page, and its title now reads "Pro license".
+
 = 0.1.05 =
 * Fix: installing or updating an add-on from KeyLion > Add-ons now returns to the Add-ons page with a notice, instead of stopping on a plain "Unpacking the package" page.
 * New: add-ons ship with their own readme.txt and changelog.
 * Change: add-on names now follow the format "KeyLion - <Add-On Name> (Add-On)".
 
 = 0.1.04 =
-* Fixed Plugin Release
+* New: KeyLion Pro now ships its own readme.txt, so its details and changelog show on the WordPress Plugins screen.
 
 = 0.1.03 =
 * New: "Activate Pro" is now in the KeyLion menu (last item, below Settings). It replaces the page that used to sit under Settings.
@@ -51,6 +55,9 @@ KeyLion Pro needs the free KeyLion plugin and WooCommerce to be installed and ac
 * First Dev
 
 == Upgrade Notice ==
+
+= 0.1.06 =
+Add-ons can be activated from the Add-ons page, and the Activate Pro menu item hides once your license is active.
 
 = 0.1.05 =
 Add-on installs now return to the Add-ons page. Add-on names changed.

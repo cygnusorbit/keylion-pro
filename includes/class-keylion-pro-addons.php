@@ -22,20 +22,26 @@ class KeyLion_Pro_Addons {
 		add_action( 'keylion_before_notices', array( __CLASS__, 'inactive_notice' ) );
 		add_action( 'admin_post_keylion_pro_install', array( __CLASS__, 'handle_install' ) );
 		add_action( 'admin_post_keylion_pro_manual', array( __CLASS__, 'handle_manual' ) );
+		add_action( 'admin_post_keylion_pro_activate', array( __CLASS__, 'handle_activate' ) );
 		add_filter( 'pre_set_site_transient_update_plugins', array( __CLASS__, 'inject_updates' ) );
 		add_filter( 'upgrader_pre_download', array( __CLASS__, 'pre_download' ), 10, 3 );
 	}
 
 	public static function messages( $m ) {
 		$m['pro_installed'] = __( 'Add-on installed. You can activate it now.', 'keylion-pro' );
+		$m['pro_activated'] = __( 'Add-on activated.', 'keylion-pro' );
 		return $m;
 	}
 
 	public static function register_page( $pages ) {
+		// Once a license is active the menu item goes away. The page stays reachable from the Add-ons page.
+		$client = KeyLion_Pro::client();
+		$active = $client && $client->is_valid();
 		$pages['pro-license'] = array(
-			'title' => __( 'Activate Pro', 'keylion-pro' ),
-			'cb'    => array( __CLASS__, 'render_license' ),
-			'order' => 95,
+			'title'  => $active ? __( 'Pro license', 'keylion-pro' ) : __( 'Activate Pro', 'keylion-pro' ),
+			'cb'     => array( __CLASS__, 'render_license' ),
+			'order'  => 95,
+			'hidden' => $active,
 		);
 		$pages['addons'] = array(
 			'title' => __( 'Add-ons', 'keylion-pro' ),
@@ -183,7 +189,8 @@ class KeyLion_Pro_Addons {
 		$can       = current_user_can( 'install_plugins' ) && ! ( defined( 'DISALLOW_FILE_MODS' ) && DISALLOW_FILE_MODS );
 
 		echo '<div class="kl-card kl-card--table"><div class="kl-toolbar"><h2 class="kl-card__title" style="margin:0">' . esc_html__( 'Included with your license', 'keylion-pro' ) . '</h2>';
-		echo '<a class="kl-btn kl-btn--sm" href="' . esc_url( KeyLion_Admin::url( 'addons', array( 'refresh' => 1 ) ) ) . '">' . esc_html__( 'Refresh', 'keylion-pro' ) . '</a></div>';
+		echo '<span><a class="kl-btn kl-btn--sm" href="' . esc_url( KeyLion_Admin::url( 'pro-license' ) ) . '">' . esc_html__( 'Manage license', 'keylion-pro' ) . '</a> ';
+		echo '<a class="kl-btn kl-btn--sm" href="' . esc_url( KeyLion_Admin::url( 'addons', array( 'refresh' => 1 ) ) ) . '">' . esc_html__( 'Refresh', 'keylion-pro' ) . '</a></span></div>';
 		if ( ! $addons ) {
 			KeyLion_UI::empty_state( __( 'No add-ons are published for your license yet.', 'keylion-pro' ) );
 			echo '</div>';
@@ -202,7 +209,7 @@ class KeyLion_Pro_Addons {
 				echo '<a class="kl-btn kl-btn--sm kl-btn--primary" href="' . esc_url( self::link( 'keylion_pro_install', $addon['product_id'] ) ) . '">' . esc_html( $have ? __( 'Update', 'keylion-pro' ) : __( 'Install', 'keylion-pro' ) ) . '</a> ';
 			}
 			if ( $have && ! is_plugin_active( $slug ) && current_user_can( 'activate_plugins' ) ) {
-				echo '<a class="kl-btn kl-btn--sm" href="' . esc_url( wp_nonce_url( admin_url( 'plugins.php?action=activate&plugin=' . rawurlencode( $slug ) ), 'activate-plugin_' . $slug ) ) . '">' . esc_html__( 'Activate', 'keylion-pro' ) . '</a> ';
+				echo '<a class="kl-btn kl-btn--sm" href="' . esc_url( self::link( 'keylion_pro_activate', $addon['product_id'] ) ) . '">' . esc_html__( 'Activate', 'keylion-pro' ) . '</a> ';
 			}
 			if ( current_user_can( 'install_plugins' ) ) {
 				echo '<a class="kl-btn kl-btn--sm" href="' . esc_url( self::link( 'keylion_pro_manual', $addon['product_id'] ) ) . '">' . esc_html__( 'Download', 'keylion-pro' ) . '</a>';
@@ -276,6 +283,30 @@ class KeyLion_Pro_Addons {
 		wp_clean_plugins_cache( true );
 		delete_site_transient( self::CACHE );
 		$back( array( 'kl_notice' => 'pro_installed' ) );
+	}
+
+	/** Activate an installed add-on and come back to the Add-ons page with a notice. */
+	public static function handle_activate() {
+		$product = isset( $_GET['product'] ) ? (int) $_GET['product'] : 0;
+		if ( ! current_user_can( 'activate_plugins' ) ) {
+			wp_die( esc_html__( 'You do not have permission to do this.', 'keylion-pro' ), 403 );
+		}
+		if ( ! isset( $_GET['_kl_nonce'] ) || ! wp_verify_nonce( sanitize_text_field( wp_unslash( $_GET['_kl_nonce'] ) ), 'keylion_pro_activate_' . $product ) ) {
+			wp_die( esc_html__( 'This link has expired. Go back and try again.', 'keylion-pro' ), 403 );
+		}
+		$back = static function ( $args ) {
+			wp_safe_redirect( KeyLion_Admin::url( 'addons', $args ) );
+			exit;
+		};
+		$addon = self::covered( $product );
+		if ( ! $addon || ! isset( self::installed()[ $addon['slug'] ] ) ) {
+			$back( array( 'kl_error' => __( 'Install the add-on first.', 'keylion-pro' ) ) );
+		}
+		$result = activate_plugin( $addon['slug'] );
+		if ( is_wp_error( $result ) ) {
+			$back( array( 'kl_error' => $result->get_error_message() ) );
+		}
+		$back( array( 'kl_notice' => 'pro_activated' ) );
 	}
 
 	/** A one-off download for hosts that cannot install: stream the checked zip to the browser. */
