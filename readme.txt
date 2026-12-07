@@ -2,10 +2,10 @@
 Contributors: keylion
 Tags: license keys, woocommerce, software licensing, add-ons, updates
 Requires at least: 6.2
-Tested up to: 7.1
+Tested up to: 7.1.5
 Requires PHP: 7.4
 Requires Plugins: woocommerce, keylion
-Stable tag: 0.1.06
+Stable tag: 0.1.10
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -29,6 +29,24 @@ KeyLion Pro needs the free KeyLion plugin and WooCommerce to be installed and ac
 3. Go to KeyLion > Activate Pro and enter the license key from your purchase email.
 
 == Changelog ==
+
+= 0.1.10 =
+* New: five more add-ons are ready to install from KeyLion > Add-ons: Upgrades, Reports, Release Emails, Member Content and Webhooks. Each has its own readme and changelog. Betas follows once KeyLion 0.1.08 is out.
+* New: on KeyLion > Add-ons, add-ons that are installed and active now move to their own "Active add-ons" box below. The first box keeps the ones still to install, update or activate.
+* Fix: WooCommerce no longer lists KeyLion Pro as incompatible with its features. Pro now declares support for the new order tables (HPOS) and the block checkout.
+
+= 0.1.09 =
+* Change: tested with WordPress 7.1.5 and WooCommerce 11.3.
+* Change: update notices appear sooner. The store's answer is kept for 15 minutes by default (it was 6 hours), and the store owner can change this on KeyLion > Releases, from 5 minutes to 24 hours.
+* Fix: Dashboard > Updates > "Check again" now asks the store again instead of reusing the stored answer.
+* Change: on a site that is also your store, publishing, rolling back or deleting a release shows the new update notice straight away (needs KeyLion 0.1.07 or later).
+
+= 0.1.08 =
+* Fix: no more "update available" notice that offers an older version than the one installed.
+
+= 0.1.07 =
+* Fix: KeyLion Pro can now update itself on the same site that runs your store. The update is downloaded and checked before WordPress goes into maintenance mode.
+* Change: when an update cannot be downloaded, the notice now says why instead of always blaming the license.
 
 = 0.1.06 =
 * New: the Activate button on KeyLion > Add-ons now activates an installed add-on right there and comes back to the Add-ons page with an "Add-on activated." notice, instead of sending you to the WordPress Plugins page. It needs the activate_plugins permission and a valid security link.
@@ -55,6 +73,15 @@ KeyLion Pro needs the free KeyLion plugin and WooCommerce to be installed and ac
 * First Dev
 
 == Upgrade Notice ==
+
+= 0.1.10 =
+Removes the WooCommerce compatibility warning on the Plugins page.
+
+= 0.1.08 =
+Stops the Plugins page offering an older version as an update.
+
+= 0.1.07 =
+Fixes "Your license does not include this update" when KeyLion Pro is updated on the store's own site.
 
 = 0.1.06 =
 Add-ons can be activated from the Add-ons page, and the Activate Pro menu item hides once your license is active.

@@ -199,8 +199,34 @@ class KeyLion_Pro_Addons {
 		if ( ! $can ) {
 			KeyLion_UI::notice( esc_html__( 'This site does not allow installing plugins from the dashboard. Use Download, then upload the zip on the Plugins page.', 'keylion-pro' ), 'warn' );
 		}
-		echo '<div class="kl-table-wrap"><table class="kl-table"><thead><tr><th>' . esc_html__( 'Add-on', 'keylion-pro' ) . '</th><th>' . esc_html__( 'Latest', 'keylion-pro' ) . '</th><th>' . esc_html__( 'Installed', 'keylion-pro' ) . '</th><th></th></tr></thead><tbody>';
+		// Installed and active add-ons go in their own box below; everything else stays in the first box.
+		$waiting = array();
+		$running = array();
 		foreach ( $addons as $addon ) {
+			if ( isset( $installed[ $addon['slug'] ] ) && is_plugin_active( $addon['slug'] ) ) {
+				$running[] = $addon;
+			} else {
+				$waiting[] = $addon;
+			}
+		}
+		if ( $waiting ) {
+			self::render_table( $waiting, $installed, $can );
+		} else {
+			KeyLion_UI::empty_state( __( 'Every add-on included with your license is installed and active.', 'keylion-pro' ) );
+		}
+		echo '</div>';
+
+		if ( $running ) {
+			echo '<div class="kl-card kl-card--table"><div class="kl-toolbar"><h2 class="kl-card__title" style="margin:0">' . esc_html__( 'Active add-ons', 'keylion-pro' ) . '</h2></div>';
+			self::render_table( $running, $installed, $can );
+			echo '</div>';
+		}
+	}
+
+	/** One table of add-ons with the Install, Update, Activate and Download buttons. */
+	private static function render_table( $list, $installed, $can ) {
+		echo '<div class="kl-table-wrap"><table class="kl-table"><thead><tr><th>' . esc_html__( 'Add-on', 'keylion-pro' ) . '</th><th>' . esc_html__( 'Latest', 'keylion-pro' ) . '</th><th>' . esc_html__( 'Installed', 'keylion-pro' ) . '</th><th></th></tr></thead><tbody>';
+		foreach ( $list as $addon ) {
 			$slug = $addon['slug'];
 			$have = isset( $installed[ $slug ] ) ? $installed[ $slug ]['Version'] : '';
 			echo '<tr><td><strong>' . esc_html( $addon['name'] ) . '</strong></td><td>' . esc_html( $addon['version'] ) . '</td><td>' . ( $have ? esc_html( $have ) : '&mdash;' ) . '</td><td>'; // phpcs:ignore WordPress.Security.EscapeOutput
@@ -216,7 +242,7 @@ class KeyLion_Pro_Addons {
 			}
 			echo '</td></tr>';
 		}
-		echo '</tbody></table></div></div>';
+		echo '</tbody></table></div>';
 	}
 
 	private static function link( $action, $product_id ) {

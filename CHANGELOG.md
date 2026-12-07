@@ -1,5 +1,23 @@
 # KeyLion Pro changelog
 
+## 0.1.10
+- New: five more add-ons are ready to install from KeyLion > Add-ons: Upgrades, Reports, Release Emails, Member Content and Webhooks. Each has its own readme and changelog. Betas follows once KeyLion 0.1.08 is out.
+- New: on KeyLion > Add-ons, add-ons that are installed and active now move to their own "Active add-ons" box below. The first box keeps the ones still to install, update or activate.
+- Fix: WooCommerce no longer lists KeyLion Pro under "incompatible with WooCommerce features" on the Plugins page. Pro now says it works with the new order tables (HPOS) and the block checkout.
+
+## 0.1.09
+- Change: tested with WordPress 7.1.5 and WooCommerce 11.3.
+- Change: update notices appear sooner. The store's answer is kept for 15 minutes by default (it was 6 hours), and the store owner can change this on KeyLion > Releases, from 5 minutes to 24 hours.
+- Fix: Dashboard > Updates > "Check again" now asks the store again instead of reusing the stored answer.
+- Change: on a site that is also your store, publishing, rolling back or deleting a release shows the new update notice straight away (needs KeyLion 0.1.07 or later).
+
+## 0.1.08
+- Fix: the Plugins page no longer offers an "update" to a version older than the one installed.
+
+## 0.1.07
+- Fix: KeyLion Pro can now update itself on the same site that runs your store. The update is downloaded and checked before WordPress goes into maintenance mode, which used to block the license check and show "Your license does not include this update."
+- Change: when an update cannot be downloaded, the notice now says why instead of always blaming the license.
+
 ## 0.1.06
 - New: the Activate button on KeyLion > Add-ons now activates an installed add-on right there and comes back to the Add-ons page with an "Add-on activated." notice, instead of sending you to the WordPress Plugins page. It needs the activate_plugins permission and a valid security link.
 - Change: once your Pro license is active, "Activate Pro" disappears from the KeyLion menu. The page is still reachable from the new "Manage license" button on the Add-ons page, and its title now reads "Pro license".

@@ -29,7 +29,9 @@ if [ "${#problems[@]}" -gt 0 ] && [ "$allow_local" -eq 0 ]; then
 fi
 
 version="$(grep -m1 -E '^ \* Version:' keylion-pro.php | sed -E 's/.*Version:[[:space:]]*//')"
-out="$(pwd)/keylion-pro-${version}.zip"
+zipdir="${KEYLION_ZIP_DIR:-$HOME/Desktop/keylion-plugin}"
+mkdir -p "$zipdir"
+out="${zipdir}/keylion-pro-${version}.zip"
 rm -f "$out"
 tmp="$(mktemp -d)"
 mkdir "$tmp/keylion-pro"

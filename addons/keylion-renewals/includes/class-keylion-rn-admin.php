@@ -63,7 +63,7 @@ class KeyLion_RN_Admin {
 			echo '</div>';
 		}
 		echo '</div></div>';
-		echo '<button type="submit" class="kl-btn kl-btn--primary">' . esc_html__( 'Save changes', 'keylion-renewals' ) . '</button></form>';
+		echo '<div class="kl-actions-end"><button type="submit" class="kl-btn kl-btn--primary">' . esc_html__( 'Save changes', 'keylion-renewals' ) . '</button></div></form>';
 
 		echo '<div class="kl-card"><h2 class="kl-card__title">' . esc_html__( 'Send due reminders now', 'keylion-renewals' ) . '</h2>';
 		echo '<p class="kl-muted">' . esc_html__( 'Runs the daily check right away. A notice already sent for the same end date is not sent twice.', 'keylion-renewals' ) . '</p>';
