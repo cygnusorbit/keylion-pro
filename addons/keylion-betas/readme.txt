@@ -13,7 +13,7 @@ Let customers opt in to beta versions of your plugins. Everyone else keeps getti
 
 Upload a version with a tag in its name (1.3.0-beta1, 1.3.0-rc2) under KeyLion > Releases. It is stored but never becomes the current release. Customers who join the beta program in My Account are offered the newest beta when it is newer than the stable release. When you publish the final version, it replaces the beta for everyone.
 
-Needs WooCommerce and a KeyLion version that has the keylion_update_release and keylion_release_is_current hooks (added after 0.1.07).
+Needs WooCommerce and KeyLion 0.1.08 or later.
 
 == Changelog ==
 

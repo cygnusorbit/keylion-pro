@@ -15,6 +15,9 @@
  *
  * Then ask `keylion_sdk( 'my-plugin/my-plugin.php' )->is_valid()` before unlocking paid features.
  *
+ * A theme works the same way. Put this in the theme's functions.php, set 'type' => 'theme' and
+ * 'file' => __FILE__, and ask `keylion_sdk( 'my-theme' )->is_valid()` (the theme's folder name).
+ *
  * What it does: activates the key for this site, checks the license daily, offers updates through
  * the normal WordPress updater, and verifies that every answer was signed by your store.
  * What it never does: send anything before the customer enters a key, or hide any code.
@@ -37,6 +40,9 @@ if ( ! class_exists( 'KeyLion_SDK_Client' ) ) :
 		/** @var string */
 		private $opt;
 
+		/** @var bool True when this product is a theme, not a plugin. */
+		private $is_theme = false;
+
 		/** @var string Why the last update lookup came back empty. Shown instead of a guess. */
 		private $last_error = '';
 
@@ -52,19 +58,27 @@ if ( ! class_exists( 'KeyLion_SDK_Client' ) ) :
 					'public_key' => '',
 					'menu'       => 'options-general.php',
 					'grace_days' => 7,
+					'type'       => 'plugin', // 'plugin' or 'theme'.
 				)
 			);
-			$this->basename = plugin_basename( $this->cfg['file'] );
+			$this->is_theme = 'theme' === $this->cfg['type'];
+			// A plugin is known by its basename; a theme by its folder name.
+			$this->basename = $this->is_theme ? basename( dirname( $this->cfg['file'] ) ) : plugin_basename( $this->cfg['file'] );
 			$this->opt      = 'keylion_sdk_' . md5( $this->basename );
 
 			add_action( 'admin_menu', array( $this, 'menu' ) );
 			add_action( 'admin_post_' . $this->action( 'activate' ), array( $this, 'handle_activate' ) );
 			add_action( 'admin_post_' . $this->action( 'deactivate' ), array( $this, 'handle_deactivate' ) );
-			add_filter( 'pre_set_site_transient_update_plugins', array( $this, 'inject_update' ) );
-			add_filter( 'plugins_api', array( $this, 'plugin_info' ), 20, 3 );
+			if ( $this->is_theme ) {
+				add_filter( 'pre_set_site_transient_update_themes', array( $this, 'inject_theme_update' ) );
+				add_action( 'wp_ajax_update-theme', array( $this, 'stage_update' ), 1 );
+			} else {
+				add_filter( 'pre_set_site_transient_update_plugins', array( $this, 'inject_update' ) );
+				add_filter( 'plugins_api', array( $this, 'plugin_info' ), 20, 3 );
+				add_action( 'wp_ajax_update-plugin', array( $this, 'stage_update' ), 1 );
+			}
 			add_filter( 'upgrader_pre_download', array( $this, 'fresh_download' ), 10, 3 );
 			// Fetch the file before WordPress enters maintenance mode (see stage_update()).
-			add_action( 'wp_ajax_update-plugin', array( $this, 'stage_update' ), 1 );
 			add_action( 'load-update.php', array( $this, 'stage_update' ), 1 );
 			add_action( 'admin_init', array( $this, 'maybe_check' ) );
 			// "Check again" on Dashboard > Updates, and release changes on a store that runs this plugin.
@@ -99,6 +113,11 @@ if ( ! class_exists( 'KeyLion_SDK_Client' ) ) :
 
 		public function status() {
 			return $this->state();
+		}
+
+		/** The key this client is registered under: the plugin basename, or the theme folder name. */
+		public function id() {
+			return $this->basename;
 		}
 
 		/* ------------------------------------------------------------- requests */
@@ -279,7 +298,7 @@ if ( ! class_exists( 'KeyLion_SDK_Client' ) ) :
 					'ok_at'   => time(),
 				)
 			);
-			delete_site_transient( 'update_plugins' );
+			delete_site_transient( $this->is_theme ? 'update_themes' : 'update_plugins' );
 			$this->back( true, __( 'License activated.', 'keylion' ) );
 		}
 
@@ -333,7 +352,7 @@ if ( ! class_exists( 'KeyLion_SDK_Client' ) ) :
 		/** A release changed on a store that runs this plugin too: forget the old answer so the notice shows at once. */
 		public function forget_latest() {
 			delete_site_transient( $this->opt . '_latest' );
-			delete_site_transient( 'update_plugins' );
+			delete_site_transient( $this->is_theme ? 'update_themes' : 'update_plugins' );
 		}
 
 		private function latest() {
@@ -383,6 +402,31 @@ if ( ! class_exists( 'KeyLion_SDK_Client' ) ) :
 				'url'          => $this->cfg['store_url'],
 				'package'      => ! empty( $data['download_url'] ) ? 'keylion-sdk://' . $this->basename : '',
 				'tested'       => isset( $data['tested'] ) ? $data['tested'] : '',
+				'requires'     => isset( $data['requires'] ) ? $data['requires'] : '',
+				'requires_php' => isset( $data['requires_php'] ) ? $data['requires_php'] : '',
+			);
+			if ( version_compare( (string) $data['version'], (string) $this->cfg['version'], '>' ) ) {
+				$transient->response[ $this->basename ] = $item;
+			} else {
+				$transient->no_update[ $this->basename ] = $item;
+			}
+			return $transient;
+		}
+
+		/** Offer a theme update through the normal WordPress theme updater. */
+		public function inject_theme_update( $transient ) {
+			if ( ! is_object( $transient ) ) {
+				return $transient;
+			}
+			$data = $this->latest();
+			if ( empty( $data['version'] ) ) {
+				return $transient;
+			}
+			$item = array(
+				'theme'        => $this->basename,
+				'new_version'  => $data['version'],
+				'url'          => $this->cfg['store_url'],
+				'package'      => ! empty( $data['download_url'] ) ? 'keylion-sdk://' . $this->basename : '',
 				'requires'     => isset( $data['requires'] ) ? $data['requires'] : '',
 				'requires_php' => isset( $data['requires_php'] ) ? $data['requires_php'] : '',
 			);
@@ -463,6 +507,9 @@ if ( ! class_exists( 'KeyLion_SDK_Client' ) ) :
 
 		/** Is the current admin request an update of THIS plugin, sent by someone allowed to do it? */
 		private function update_requested() {
+			if ( $this->is_theme ) {
+				return $this->theme_update_requested();
+			}
 			if ( ! current_user_can( 'update_plugins' ) ) {
 				return false;
 			}
@@ -480,6 +527,30 @@ if ( ! class_exists( 'KeyLion_SDK_Client' ) ) :
 			if ( 'update-selected' === $action ) {
 				$checked = isset( $_REQUEST['plugins'] ) ? explode( ',', (string) wp_unslash( $_REQUEST['plugins'] ) ) : ( isset( $_POST['checked'] ) ? (array) wp_unslash( $_POST['checked'] ) : array() );
 				return in_array( $this->basename, $checked, true ) && ( wp_verify_nonce( $nonce, 'bulk-update-plugins' ) || wp_verify_nonce( $nonce, 'bulk-plugins' ) );
+			}
+			// phpcs:enable
+			return false;
+		}
+
+		/** Is the current admin request an update of THIS theme, sent by someone allowed to do it? */
+		private function theme_update_requested() {
+			if ( ! current_user_can( 'update_themes' ) ) {
+				return false;
+			}
+			// phpcs:disable WordPress.Security.NonceVerification, WordPress.Security.ValidatedSanitizedInput
+			if ( wp_doing_ajax() ) {
+				$slug = isset( $_REQUEST['slug'] ) ? wp_unslash( $_REQUEST['slug'] ) : '';
+				return $this->basename === $slug && isset( $_REQUEST['_ajax_nonce'] ) && wp_verify_nonce( wp_unslash( $_REQUEST['_ajax_nonce'] ), 'updates' );
+			}
+			$action = isset( $_REQUEST['action'] ) ? wp_unslash( $_REQUEST['action'] ) : '';
+			$nonce  = isset( $_REQUEST['_wpnonce'] ) ? wp_unslash( $_REQUEST['_wpnonce'] ) : '';
+			if ( 'upgrade-theme' === $action ) {
+				$theme = isset( $_REQUEST['theme'] ) ? wp_unslash( $_REQUEST['theme'] ) : '';
+				return $this->basename === $theme && wp_verify_nonce( $nonce, 'upgrade-theme_' . $theme );
+			}
+			if ( 'update-selected-themes' === $action ) {
+				$checked = isset( $_REQUEST['themes'] ) ? explode( ',', (string) wp_unslash( $_REQUEST['themes'] ) ) : ( isset( $_POST['checked'] ) ? (array) wp_unslash( $_POST['checked'] ) : array() );
+				return in_array( $this->basename, $checked, true ) && ( wp_verify_nonce( $nonce, 'bulk-update-themes' ) || wp_verify_nonce( $nonce, 'bulk-themes' ) );
 			}
 			// phpcs:enable
 			return false;
@@ -516,7 +587,7 @@ if ( ! function_exists( 'keylion_sdk_register' ) ) {
 		global $keylion_sdk_clients;
 		$client                                  = new KeyLion_SDK_Client( $cfg );
 		$keylion_sdk_clients                     = is_array( $keylion_sdk_clients ) ? $keylion_sdk_clients : array();
-		$keylion_sdk_clients[ plugin_basename( $cfg['file'] ) ] = $client;
+		$keylion_sdk_clients[ $client->id() ] = $client;
 		return $client;
 	}
 

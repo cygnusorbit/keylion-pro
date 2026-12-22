@@ -5,7 +5,7 @@ Requires at least: 6.2
 Tested up to: 7.1.5
 Requires PHP: 7.4
 Requires Plugins: woocommerce, keylion
-Stable tag: 0.1.10
+Stable tag: 0.1.11
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -30,8 +30,16 @@ KeyLion Pro needs the free KeyLion plugin and WooCommerce to be installed and ac
 
 == Changelog ==
 
+= 0.1.11 =
+* New: the KeyLion client SDK now works for WordPress themes too. Set 'type' => 'theme' and 'file' => __FILE__ in the theme's functions.php.
+* New: sdk/nextjs/keylion.ts, a signed license client for Next.js and other Node servers, with a README.
+* New: KeyLion - EDD Sync (Add-On) and KeyLion - EDD Exporter, separate zips that copy licenses from Easy Digital Downloads into KeyLion with the same keys.
+* New: the Betas add-on is ready. It needs KeyLion 0.1.08 or later.
+* Change: Pro license is always a tab next to Settings.
+* Change: an add-on that is up to date shows "Updated". The Download button appears only on sites that cannot install from the dashboard.
+
 = 0.1.10 =
-* New: five more add-ons are ready to install from KeyLion > Add-ons: Upgrades, Reports, Release Emails, Member Content and Webhooks. Each has its own readme and changelog. Betas follows once KeyLion 0.1.08 is out.
+* New: five more add-ons are ready to install from KeyLion > Add-ons: Upgrades, Reports, Release Emails, Member Content and Webhooks. Each has its own readme and changelog.
 * New: on KeyLion > Add-ons, add-ons that are installed and active now move to their own "Active add-ons" box below. The first box keeps the ones still to install, update or activate.
 * Fix: WooCommerce no longer lists KeyLion Pro as incompatible with its features. Pro now declares support for the new order tables (HPOS) and the block checkout.
 

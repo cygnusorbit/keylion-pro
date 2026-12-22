@@ -16,6 +16,7 @@ class KeyLion_Pro_Addons {
 
 	public static function boot() {
 		add_filter( 'keylion_admin_pages', array( __CLASS__, 'register_page' ) );
+		add_filter( 'keylion_own_nav_pages', array( __CLASS__, 'pro_license_tab' ) );
 		add_filter( 'keylion_notice_messages', array( __CLASS__, 'messages' ) );
 		add_action( 'admin_head', array( __CLASS__, 'inactive_style' ) );
 		add_action( 'admin_notices', array( __CLASS__, 'inactive_notice' ) );
@@ -27,6 +28,12 @@ class KeyLion_Pro_Addons {
 		add_filter( 'upgrader_pre_download', array( __CLASS__, 'pre_download' ), 10, 3 );
 	}
 
+	/** Keeps Pro license in the main tab row, next to Settings, instead of the add-ons row. */
+	public static function pro_license_tab( $slugs ) {
+		$slugs[] = 'pro-license';
+		return $slugs;
+	}
+
 	public static function messages( $m ) {
 		$m['pro_installed'] = __( 'Add-on installed. You can activate it now.', 'keylion-pro' );
 		$m['pro_activated'] = __( 'Add-on activated.', 'keylion-pro' );
@@ -34,14 +41,11 @@ class KeyLion_Pro_Addons {
 	}
 
 	public static function register_page( $pages ) {
-		// Once a license is active the menu item goes away. The page stays reachable from the Add-ons page.
-		$client = KeyLion_Pro::client();
-		$active = $client && $client->is_valid();
+		// Always a tab, right after Settings, whether or not a license is active.
 		$pages['pro-license'] = array(
-			'title'  => $active ? __( 'Pro license', 'keylion-pro' ) : __( 'Activate Pro', 'keylion-pro' ),
-			'cb'     => array( __CLASS__, 'render_license' ),
-			'order'  => 95,
-			'hidden' => $active,
+			'title' => __( 'Pro license', 'keylion-pro' ),
+			'cb'    => array( __CLASS__, 'render_license' ),
+			'order' => 95,
 		);
 		$pages['addons'] = array(
 			'title' => __( 'Add-ons', 'keylion-pro' ),
@@ -237,7 +241,11 @@ class KeyLion_Pro_Addons {
 			if ( $have && ! is_plugin_active( $slug ) && current_user_can( 'activate_plugins' ) ) {
 				echo '<a class="kl-btn kl-btn--sm" href="' . esc_url( self::link( 'keylion_pro_activate', $addon['product_id'] ) ) . '">' . esc_html__( 'Activate', 'keylion-pro' ) . '</a> ';
 			}
-			if ( current_user_can( 'install_plugins' ) ) {
+			if ( $have && ! $needs ) {
+				echo '<span class="kl-btn kl-btn--sm is-disabled" aria-disabled="true">' . esc_html__( 'Updated', 'keylion-pro' ) . '</span> ';
+			}
+			// Download stays only for sites that cannot install from the dashboard.
+			if ( defined( 'DISALLOW_FILE_MODS' ) && DISALLOW_FILE_MODS && current_user_can( 'install_plugins' ) ) {
 				echo '<a class="kl-btn kl-btn--sm" href="' . esc_url( self::link( 'keylion_pro_manual', $addon['product_id'] ) ) . '">' . esc_html__( 'Download', 'keylion-pro' ) . '</a>';
 			}
 			echo '</td></tr>';
@@ -293,7 +301,7 @@ class KeyLion_Pro_Addons {
 		// Only write to disk directly. If the server would ask for FTP details, stop and offer the manual download.
 		if ( 'direct' !== get_filesystem_method() ) {
 			wp_delete_file( $package['file'] );
-			$back( array( 'kl_error' => __( 'WordPress cannot write to this server directly. Use Download, then upload the zip on the Plugins page.', 'keylion-pro' ) ) );
+			$back( array( 'kl_error' => __( 'WordPress cannot write to this server directly, so it cannot install add-ons from the dashboard.', 'keylion-pro' ) ) );
 		}
 		// Run silently: the normal upgrader skin prints progress text, which stops the redirect back to this page.
 		if ( ! class_exists( 'Automatic_Upgrader_Skin', false ) ) {
