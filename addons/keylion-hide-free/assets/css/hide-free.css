@@ -1,0 +1,14 @@
+/* "Hide $0.00 Product" switch on WooCommerce > Products. Same look as the KeyLion switch. */
+.kl-wcfilter { display: inline-flex; align-items: center; margin: 0 0 0 2px; vertical-align: middle; position: relative; top: -1px; }
+.kl-wcfilter__toggle { position: relative; display: inline-flex; align-items: center; gap: 8px; cursor: pointer; -webkit-user-select: none; user-select: none; }
+.kl-wcfilter__toggle input[type="checkbox"] { position: absolute; top: 0; left: 0; width: 36px; height: 20px; margin: 0; opacity: 0; cursor: pointer; }
+.kl-wcfilter__track { position: relative; flex: 0 0 36px; width: 36px; height: 20px; border-radius: 999px; background: #e4e4e7; -webkit-transition: background 0.18s ease; transition: background 0.18s ease; }
+.kl-wcfilter__thumb { position: absolute; top: 2px; left: 2px; width: 16px; height: 16px; border-radius: 50%; background: #fff; box-shadow: 0 1px 2px rgba(9, 9, 11, 0.3); -webkit-transition: -webkit-transform 0.18s ease; transition: transform 0.18s ease; }
+.kl-wcfilter__toggle input:checked + .kl-wcfilter__track { background: #3b82f6; }
+.kl-wcfilter__toggle input:checked + .kl-wcfilter__track .kl-wcfilter__thumb { -webkit-transform: translateX(16px); transform: translateX(16px); }
+.kl-wcfilter__toggle input:focus-visible + .kl-wcfilter__track { box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.35); }
+.kl-wcfilter__label { font-size: 13px; font-weight: 400; }
+.rtl .kl-wcfilter { margin: 0 2px 0 0; }
+.rtl .kl-wcfilter__toggle input[type="checkbox"] { left: auto; right: 0; }
+.rtl .kl-wcfilter__thumb { left: auto; right: 2px; }
+.rtl .kl-wcfilter__toggle input:checked + .kl-wcfilter__track .kl-wcfilter__thumb { -webkit-transform: translateX(-16px); transform: translateX(-16px); }

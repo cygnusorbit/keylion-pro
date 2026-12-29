@@ -35,6 +35,7 @@ KeyLion Pro needs the free KeyLion plugin and WooCommerce to be installed and ac
 * New: sdk/nextjs/keylion.ts, a signed license client for Next.js and other Node servers, with a README.
 * New: KeyLion - EDD Sync (Add-On) and KeyLion - EDD Exporter, separate zips that copy licenses from Easy Digital Downloads into KeyLion with the same keys.
 * New: the Betas add-on is ready. It needs KeyLion 0.1.08 or later.
+* New: KeyLion - Hide Free Products (Add-On). One switch next to the status links on WooCommerce > Products hides $0.00 products from the product list and the shop.
 * Change: Pro license is always a tab next to Settings.
 * Change: an add-on that is up to date shows "Updated". The Download button appears only on sites that cannot install from the dashboard.
 

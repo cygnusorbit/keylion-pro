@@ -3,7 +3,7 @@
  * KeyLion client SDK. Copy this one file into a plugin you sell and register it:
  *
  *   require_once __DIR__ . '/keylion-sdk.php';
- *   keylion_sdk_register( array(
+ *   keylionpro_keylion_sdk_register( array(
  *       'store_url'  => 'https://example.com',      // The store that runs KeyLion.
  *       'product_id' => 123,                         // Product or tier ID in that store.
  *       'file'       => __FILE__,                    // Main plugin file.
@@ -13,10 +13,10 @@
  *       'menu'       => 'options-general.php',       // Where the license screen lives. Optional.
  *   ) );
  *
- * Then ask `keylion_sdk( 'my-plugin/my-plugin.php' )->is_valid()` before unlocking paid features.
+ * Then ask `keylionpro_keylion_sdk( 'my-plugin/my-plugin.php' )->is_valid()` before unlocking paid features.
  *
  * A theme works the same way. Put this in the theme's functions.php, set 'type' => 'theme' and
- * 'file' => __FILE__, and ask `keylion_sdk( 'my-theme' )->is_valid()` (the theme's folder name).
+ * 'file' => __FILE__, and ask `keylionpro_keylion_sdk( 'my-theme' )->is_valid()` (the theme's folder name).
  *
  * What it does: activates the key for this site, checks the license daily, offers updates through
  * the normal WordPress updater, and verifies that every answer was signed by your store.
@@ -27,9 +27,9 @@
 
 defined( 'ABSPATH' ) || exit;
 
-if ( ! class_exists( 'KeyLion_SDK_Client' ) ) :
+if ( ! class_exists( 'KeyLionPro_KeyLion_SDK_Client' ) ) :
 
-	class KeyLion_SDK_Client {
+	class KeyLionPro_KeyLion_SDK_Client {
 
 		const SIGNATURE_WINDOW = 600; // Answers older than this many seconds are refused.
 
@@ -581,19 +581,19 @@ if ( ! class_exists( 'KeyLion_SDK_Client' ) ) :
 
 endif;
 
-if ( ! function_exists( 'keylion_sdk_register' ) ) {
+if ( ! function_exists( 'keylionpro_keylion_sdk_register' ) ) {
 	/** Register a product. Returns the client. */
-	function keylion_sdk_register( $cfg ) {
-		global $keylion_sdk_clients;
-		$client                                  = new KeyLion_SDK_Client( $cfg );
-		$keylion_sdk_clients                     = is_array( $keylion_sdk_clients ) ? $keylion_sdk_clients : array();
-		$keylion_sdk_clients[ $client->id() ] = $client;
+	function keylionpro_keylion_sdk_register( $cfg ) {
+		global $keylionpro_keylion_sdk_clients;
+		$client                                  = new KeyLionPro_KeyLion_SDK_Client( $cfg );
+		$keylionpro_keylion_sdk_clients                     = is_array( $keylionpro_keylion_sdk_clients ) ? $keylionpro_keylion_sdk_clients : array();
+		$keylionpro_keylion_sdk_clients[ $client->id() ] = $client;
 		return $client;
 	}
 
 	/** The client of a registered plugin, by plugin basename. */
-	function keylion_sdk( $basename ) {
-		global $keylion_sdk_clients;
-		return isset( $keylion_sdk_clients[ $basename ] ) ? $keylion_sdk_clients[ $basename ] : null;
+	function keylionpro_keylion_sdk( $basename ) {
+		global $keylionpro_keylion_sdk_clients;
+		return isset( $keylionpro_keylion_sdk_clients[ $basename ] ) ? $keylionpro_keylion_sdk_clients[ $basename ] : null;
 	}
 }

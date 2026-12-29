@@ -12,7 +12,7 @@ defined( 'ABSPATH' ) || exit;
 
 class KeyLion_Pro {
 
-	/** @var KeyLion_SDK_Client|null */
+	/** @var KeyLionPro_KeyLion_SDK_Client|null */
 	private static $client = null;
 
 	public static function boot() {
@@ -23,7 +23,7 @@ class KeyLion_Pro {
 		}
 		$cfg = self::config();
 		if ( $cfg['store_url'] && $cfg['product_id'] && $cfg['public_key'] ) {
-			self::$client = keylion_sdk_register(
+			self::$client = keylionpro_keylion_sdk_register(
 				array(
 					'store_url'  => $cfg['store_url'],
 					'product_id' => $cfg['product_id'],
